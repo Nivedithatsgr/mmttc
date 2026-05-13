@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MMTTC Data Collection Portal</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ══════════════════════════════════════
+     HEADER
+════════════════════════════════════════ -->
+<header class="site-header">
+  <div class="header-inner">
+    <div class="header-logo">
+      <div class="logo-emblem">MM</div>
+      <div class="header-title">
+        <span>Malaviya Mission Teacher Training Centre</span>
+        <span>UGC — Data Collection Portal</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Progress / Section Tabs -->
+  <div class="progress-bar">
+    <div class="progress-inner">
+      <div class="prog-step active" onclick="scrollToSection('sec-general')">General Info</div>
+      <div class="prog-step"        onclick="scrollToSection('sec-director')">Director</div>
+      <div class="prog-step"        onclick="scrollToSection('sec-infra')">Infrastructure</div>
+      <div class="prog-step"        onclick="scrollToSection('sec-courses')">Courses</div>
+      <div class="prog-step"        onclick="scrollToSection('sec-impact')">Impact</div>
+    </div>
+  </div>
+</header>
+
+<!-- ══════════════════════════════════════
+     MAIN LAYOUT
+════════════════════════════════════════ -->
+<div class="main-wrap">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-head">Sections</div>
+    <nav class="sidebar-nav">
+      <a href="#sec-general" class="active"><span class="nav-num">1</span> General Information</a>
+      <a href="#sec-director">              <span class="nav-num">2</span> Director Details</a>
+      <a href="#sec-infra">                 <span class="nav-num">3</span> Infrastructure</a>
+      <a href="#sec-courses">               <span class="nav-num">4</span> Course Details</a>
+      <a href="#sec-impact">                <span class="nav-num">5</span> Impact & Outreach</a>
+    </nav>
+  </aside>
+
+  <!-- Form -->
+  <form class="form-area" id="mainForm" onsubmit="handleSubmit(event)">
+
+    <!-- ══ SECTION 1 — GENERAL ══ -->
+    <div class="form-section" id="sec-general">
+      <div class="section-header">
+        <div class="section-number">1</div>
+        <div>
+          <div class="section-title">General Information</div>
+          <div class="section-subtitle">Basic identity and recognition status of the centre</div>
+        </div>
+      </div>
+      <div class="section-body">
+
+        <div class="form-grid">
+          <div class="form-group span-2">
+            <label class="form-label">Name of the Centre <span class="required">*</span></label>
+            <input type="text" placeholder="e.g. UGC–MMTTC, University of Kerala" required>
+          </div>
+          <div class="form-group span-2">
+            <label class="form-label">Affiliation Details <span class="required">*</span></label>
+            <input type="text" placeholder="Affiliated to / under the aegis of...">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Parent Institution <span class="required">*</span></label>
+            <input type="text" placeholder="Name of the parent university / institution">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Year of Establishment <span class="required">*</span></label>
+            <select id="yearEstablished">
+              <option value="">— Select Year —</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Recognition Status -->
+        <div class="sub-section">
+          <div class="sub-label">Recognition Status</div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label">Status</label>
+              <div class="radio-group">
+                <label class="radio-option">
+                  <input type="radio" name="recognition" value="yes" onchange="toggleDate('recog-date','yes')">
+                  <span class="radio-dot"></span> Yes
+                </label>
+                <label class="radio-option">
+                  <input type="radio" name="recognition" value="no" onchange="toggleDate('recog-date','no')">
+                  <span class="radio-dot"></span> No
+                </label>
+              </div>
+            </div>
+            <div class="form-group" id="recog-date" style="opacity:0.35;pointer-events:none;">
+              <label class="form-label">Date of Recognition</label>
+              <input type="date">
+            </div>
+          </div>
+        </div>
+
+        <!-- Accreditation Status -->
+        <div class="sub-section">
+          <div class="sub-label">Accreditation Status</div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label">Status</label>
+              <div class="radio-group">
+                <label class="radio-option">
+                  <input type="radio" name="accreditation" value="yes" onchange="toggleDate('accred-date','yes')">
+                  <span class="radio-dot"></span> Yes
+                </label>
+                <label class="radio-option">
+                  <input type="radio" name="accreditation" value="no" onchange="toggleDate('accred-date','no')">
+                  <span class="radio-dot"></span> No
+                </label>
+              </div>
+            </div>
+            <div class="form-group" id="accred-date" style="opacity:0.35;pointer-events:none;">
+              <label class="form-label">Date of Accreditation</label>
+              <input type="date">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Accreditation Number</label>
+              <input type="text" placeholder="Accreditation / NAAC number">
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ══ SECTION 2 — DIRECTOR ══ -->
+    <div class="form-section" id="sec-director">
+      <div class="section-header">
+        <div class="section-number">2</div>
+        <div>
+          <div class="section-title">Details of the Director</div>
+          <div class="section-subtitle">Current director's profile and appointment</div>
+        </div>
+      </div>
+      <div class="section-body">
+
+        <div class="form-grid">
+          <div class="form-group span-2">
+            <label class="form-label">Name of the Director <span class="required">*</span></label>
+            <input type="text" placeholder="Full name with title (e.g. Prof. Anitha Sharma)">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Date of Joining</label>
+            <input type="date">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Department / Faculty</label>
+            <input type="text" placeholder="Department name">
+          </div>
+          <div class="form-group span-2">
+            <label class="form-label">Academic Qualifications</label>
+            <p class="field-hint" style="margin-bottom:10px;">Select up to three qualifications / designations</p>
+            <div class="qual-repeat">
+              <select>
+                <option value="">— Qualification 1 —</option>
+                <option>PhD</option><option>Professor</option><option>Associate Professor</option>
+                <option>Assistant Professor</option><option>MTech</option><option>ME</option>
+                <option>MSc</option><option>MA</option><option>MBA</option><option>Post-Doctoral</option>
+              </select>
+              <select>
+                <option value="">— Qualification 2 —</option>
+                <option>PhD</option><option>Professor</option><option>Associate Professor</option>
+                <option>Assistant Professor</option><option>MTech</option><option>ME</option>
+                <option>MSc</option><option>MA</option><option>MBA</option><option>Post-Doctoral</option>
+              </select>
+              <select>
+                <option value="">— Qualification 3 —</option>
+                <option>PhD</option><option>Professor</option><option>Associate Professor</option>
+                <option>Assistant Professor</option><option>MTech</option><option>ME</option>
+                <option>MSc</option><option>MA</option><option>MBA</option><option>Post-Doctoral</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ══ SECTION 3 — INFRASTRUCTURE ══ -->
+    <div class="form-section" id="sec-infra">
+      <div class="section-header">
+        <div class="section-number">3</div>
+        <div>
+          <div class="section-title">Infrastructure</div>
+          <div class="section-subtitle">Physical and digital resources available at the centre</div>
+        </div>
+      </div>
+      <div class="section-body">
+
+        <div class="form-grid cols-3">
+          <div class="form-group">
+            <label class="form-label">No. of Classrooms</label>
+            <select id="numClassrooms"><option value="">— Select —</option></select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Total Seating Capacity</label>
+            <input type="number" placeholder="Total seats" min="0">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Number of Labs</label>
+            <select id="numLabs"><option value="">— Select —</option></select>
+          </div>
+        </div>
+
+        <div class="sub-section">
+          <div class="sub-label">Library Facilities</div>
+          <div class="form-grid cols-3">
+            <div class="form-group">
+              <label class="form-label">Number of Books</label>
+              <input type="number" placeholder="Total books" min="0">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Library Space (sq. ft.)</label>
+              <input type="number" placeholder="Area in sq. ft." min="0">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Seating Capacity</label>
+              <input type="number" placeholder="Reading room seats" min="0">
+            </div>
+          </div>
+        </div>
+
+        <div class="sub-section">
+          <div class="sub-label">Digital & Equipment Resources</div>
+          <div class="form-grid cols-1">
+            <div class="form-group">
+              <label class="form-label">Digital Resources Details</label>
+              <textarea placeholder="Describe available digital resources: e-journals, databases, online tools, LMS, etc."></textarea>
+            </div>
+          </div>
+          <div class="form-grid cols-3" style="margin-top:16px;">
+            <div class="form-group">
+              <label class="form-label">Projectors</label>
+              <select id="numProjectors"><option value="">— No. of Projectors —</option></select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Other Equipment</label>
+              <input type="text" placeholder="List other equipment (comma-separated)">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Supporting Staff</label>
+              <select id="numStaff"><option value="">— Number —</option></select>
+            </div>
+          </div>
+        </div>
+
+        <div class="sub-section">
+          <div class="sub-label">Residential Facilities</div>
+          <div class="form-grid cols-3">
+            <div class="form-group">
+              <label class="form-label">Available Rooms to Stay</label>
+              <select id="numRooms"><option value="">— Rooms —</option></select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Capacity to Stay</label>
+              <select id="numStayCapacity"><option value="">— Capacity —</option></select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Annual Budget Allocation</label>
+              <input type="text" placeholder="Rs. ___________">
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ══ SECTION 4 — COURSES ══ -->
+    <div class="form-section" id="sec-courses">
+      <div class="section-header">
+        <div class="section-number">4</div>
+        <div>
+          <div class="section-title">Course Details</div>
+          <div class="section-subtitle">Add one or more courses conducted by the centre</div>
+        </div>
+      </div>
+      <div class="section-body">
+        <div class="info-strip">
+          ℹ️ Use the <strong>+ Add Course</strong> button below to add multiple courses. Each course is a separate entry.
+        </div>
+        <div class="courses-container" id="coursesContainer"></div>
+        <button type="button" class="btn-add-course" onclick="addCourse()">
+          <span class="plus">+</span> Add Course Entry
+        </button>
+      </div>
+    </div>
+
+    <!-- ══ SECTION 5 — IMPACT ══ -->
+    <div class="form-section" id="sec-impact">
+      <div class="section-header">
+        <div class="section-number">5</div>
+        <div>
+          <div class="section-title">Impact & Outreach</div>
+          <div class="section-subtitle">Collaborations and community engagement activities</div>
+        </div>
+      </div>
+      <div class="section-body">
+
+        <div class="form-grid cols-1">
+          <div class="form-group">
+            <label class="form-label">Collaborations with Universities / Institutions</label>
+            <textarea style="min-height:120px;" placeholder="List collaborating institutions, nature of collaboration, MoU details, joint programmes, etc."></textarea>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Community Outreach / Extension Activities</label>
+            <textarea style="min-height:120px;" placeholder="Describe outreach programmes, extension activities, social impact initiatives, etc."></textarea>
+          </div>
+        </div>
+
+        <div class="submit-area">
+          <button type="button" class="btn-secondary" onclick="saveDraft()">Save Draft</button>
+          <button type="button" class="btn-primary"   onclick="previewForm()">Preview</button>
+          <button type="submit" class="btn-submit">Submit Form ↗</button>
+        </div>
+
+      </div>
+    </div>
+
+  </form>
+</div>
+
+<!-- Toast notification -->
+<div class="toast" id="toast">
+  <span class="toast-icon" id="toastIcon">✓</span>
+  <span id="toastMsg">Form saved successfully</span>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
