@@ -1,81 +1,138 @@
 /* ── MMTTC Data Collection Portal — script.js ── */
 
-let courseCount = 0;
+/* ════════════════════════════
+   WIZARD NAVIGATION
+════════════════════════════ */
+let cur = 0;
+const T = 5;
 
-const SUBJECTS = [
-  "Arts & Humanities", "Biological Sciences", "Chemistry", "Commerce",
-  "Computer Science", "Economics", "Education", "Engineering",
-  "Environmental Science", "Geography", "History", "Law", "Life Sciences",
-  "Management", "Mathematics", "Medicine", "Philosophy", "Physics",
-  "Political Science", "Psychology", "Social Sciences", "Sociology",
-  "Statistics", "Zoology", "Other"
+const tabs  = document.querySelectorAll('.tab');
+const dots  = document.querySelectorAll('.dot');
+const bkBtn = document.getElementById('bk');
+const nxBtn = document.getElementById('nx');
+const sl    = document.getElementById('sl');
+
+function goTo(i) {
+  if (i < 0 || i >= T) return;
+  document.getElementById('s' + cur).classList.remove('active');
+  cur = i;
+  document.getElementById('s' + cur).classList.add('active');
+
+  tabs.forEach((t, x) => {
+    t.classList.remove('active', 'done');
+    if (x === i)      t.classList.add('active');
+    else if (x < i)   t.classList.add('done');
+  });
+
+  dots.forEach((d, x) => {
+    d.classList.remove('active', 'done');
+    if (x === i)      d.classList.add('active');
+    else if (x < i)   d.classList.add('done');
+  });
+
+  sl.textContent   = i + 1;
+  bkBtn.disabled   = i === 0;
+
+  if (i === T - 1) {
+    nxBtn.textContent      = 'Submit ↗';
+    nxBtn.style.background = 'var(--blue)';
+    nxBtn.onclick          = submit;
+  } else {
+    nxBtn.textContent      = 'Next →';
+    nxBtn.style.background = '';
+    nxBtn.onclick          = nxt;
+  }
+
+  document.querySelector('.content').scrollTop = 0;
+}
+
+function nxt()  { if (cur < T - 1) goTo(cur + 1); }
+function prev() { if (cur > 0)     goTo(cur - 1); }
+
+
+/* ════════════════════════════
+   HELPERS
+════════════════════════════ */
+function td(id, v) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.style.opacity       = v === 'yes' ? '1'    : '0.35';
+  el.style.pointerEvents = v === 'yes' ? 'auto' : 'none';
+}
+
+function showToast(msg, icon = '✓', d = 3000) {
+  const t = document.getElementById('toast');
+  document.getElementById('tm').textContent = msg;
+  document.getElementById('ti').textContent = icon;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), d);
+}
+
+function saveDraft() { showToast('Draft saved successfully', '💾'); }
+function submit()    { showToast('Form submitted to UGC MMTTC Portal!', '✓', 4000); }
+
+
+/* ════════════════════════════
+   COURSE CARDS
+════════════════════════════ */
+let cc = 0;
+
+const SBJ = [
+  "Arts & Humanities","Biological Sciences","Chemistry","Commerce",
+  "Computer Science","Economics","Education","Engineering",
+  "Environmental Science","Geography","History","Law","Life Sciences",
+  "Management","Mathematics","Medicine","Philosophy","Physics",
+  "Political Science","Psychology","Social Sciences","Sociology",
+  "Statistics","Zoology","Other"
 ];
 
-/* ── Helpers ── */
-function makeSubjectOptions() {
-  return `<option value="">— Select Subject —</option>` +
-    SUBJECTS.map(s => `<option>${s}</option>`).join('');
+function mso() {
+  return `<option value="">— Subject —</option>` +
+    SBJ.map(s => `<option>${s}</option>`).join('');
 }
 
-function yearOptions(from = 2000) {
-  let opts = `<option value="">— Year —</option>`;
-  for (let y = from; y <= 2025; y++) opts += `<option>${y}</option>`;
-  return opts;
+function yo(from = 2000) {
+  let o = `<option value="">— Year —</option>`;
+  for (let y = from; y <= 2025; y++) o += `<option>${y}</option>`;
+  return o;
 }
 
-function numOptions(max, label = "— Select —") {
-  let opts = `<option value="">${label}</option>`;
-  for (let i = 1; i <= max; i++) opts += `<option>${i}</option>`;
-  return opts;
+function no(max, label = '— Select —') {
+  let o = `<option value="">${label}</option>`;
+  for (let i = 1; i <= max; i++) o += `<option>${i}</option>`;
+  return o;
 }
 
-/* ── Toggle conditional date field ── */
-function toggleDate(elId, val) {
-  const el = document.getElementById(elId);
-  if (!el) return;
-  el.style.opacity      = val === 'yes' ? '1'    : '0.35';
-  el.style.pointerEvents = val === 'yes' ? 'auto' : 'none';
-}
-
-/* ── Auto-calculate course duration ── */
-function calcDuration(id) {
-  const from = document.getElementById(`${id}_from`)?.value;
-  const to   = document.getElementById(`${id}_to`)?.value;
-  const dur  = document.getElementById(`${id}_dur`);
-  if (from && to && dur) {
-    const days = Math.ceil((new Date(to) - new Date(from)) / (1000 * 60 * 60 * 24));
-    dur.value = days > 0 ? days : '';
+function calcDur(id) {
+  const f = document.getElementById(id + '_f')?.value;
+  const t = document.getElementById(id + '_t')?.value;
+  const d = document.getElementById(id + '_d');
+  if (f && t && d) {
+    const v = Math.ceil((new Date(t) - new Date(f)) / 86400000);
+    d.value = v > 0 ? v : '';
   }
 }
 
-/* ── Add a new course card ── */
 function addCourse() {
-  courseCount++;
-  const id        = `course_${courseCount}`;
-  const container = document.getElementById('coursesContainer');
+  cc++;
+  const id  = 'c' + cc;
+  const con = document.getElementById('cCon');
+  const el  = document.createElement('div');
+  el.className = 'cc';
+  el.id = id;
 
-  const card = document.createElement('div');
-  card.className = 'course-card';
-  card.id        = id;
-
-  card.innerHTML = `
-    <div class="course-card-head">
-      <div class="course-card-title">
-        <span class="course-badge">Course ${courseCount}</span>
-        Course Entry #${courseCount}
-      </div>
-      <button type="button" class="btn-remove-course" onclick="removeCourse('${id}')">✕ Remove</button>
+  el.innerHTML = `
+    <div class="cc-h">
+      <div class="cc-t"><span class="cbg">Course ${cc}</span> Course Entry #${cc}</div>
+      <button class="rm-btn" onclick="rmC('${id}')">✕ Remove</button>
     </div>
-    <div class="course-card-body">
-      <div class="form-grid">
-        <div class="form-group">
-          <label class="form-label">Year</label>
-          <select>${yearOptions(2000)}</select>
-        </div>
-        <div class="form-group">
-          <label class="form-label">Course Type</label>
+    <div class="cc-b">
+
+      <div class="fg">
+        <div class="fgrp"><label class="lbl">Year</label><select>${yo()}</select></div>
+        <div class="fgrp"><label class="lbl">Course Type</label>
           <select>
-            <option value="">— Select Course Type —</option>
+            <option value="">— Select Type —</option>
             <option>Refresher Course</option>
             <option>Orientation Course</option>
             <option>Short Term Course</option>
@@ -85,263 +142,138 @@ function addCourse() {
             <option>Workshop</option>
           </select>
         </div>
-        <div class="form-group">
-          <label class="form-label">Course Code</label>
-          <input type="text" placeholder="e.g. MMC-RC-2024-001">
-        </div>
-        <div class="form-group">
-          <label class="form-label">Course Title</label>
-          <input type="text" placeholder="Full title of the course">
-        </div>
+        <div class="fgrp"><label class="lbl">Course Code</label><input type="text" placeholder="e.g. MMC-RC-2024-001"></div>
+        <div class="fgrp"><label class="lbl">Course Title</label><input type="text" placeholder="Full title of the course"></div>
       </div>
 
-      <div class="sub-section">
-        <div class="sub-label">Duration & Period</div>
-        <div class="form-grid cols-3">
-          <div class="form-group">
-            <label class="form-label">From Date</label>
-            <input type="date" id="${id}_from" onchange="calcDuration('${id}')">
-          </div>
-          <div class="form-group">
-            <label class="form-label">To Date</label>
-            <input type="date" id="${id}_to" onchange="calcDuration('${id}')">
-          </div>
-          <div class="form-group">
-            <label class="form-label">Duration (Days)</label>
-            <input type="number" id="${id}_dur" placeholder="Auto-calculated" class="auto-fill" readonly>
-            <p class="field-hint">Auto-filled from dates</p>
+      <div class="ss">
+        <div class="ss-lbl">Duration & Period</div>
+        <div class="fg c3">
+          <div class="fgrp"><label class="lbl">From Date</label><input type="date" id="${id}_f" onchange="calcDur('${id}')"></div>
+          <div class="fgrp"><label class="lbl">To Date</label><input type="date" id="${id}_t" onchange="calcDur('${id}')"></div>
+          <div class="fgrp">
+            <label class="lbl">Duration (Days)</label>
+            <input type="number" id="${id}_d" placeholder="Auto-calculated" class="af" readonly>
+            <p class="fh">Auto-filled from dates above</p>
           </div>
         </div>
       </div>
 
-      <div class="sub-section">
-        <div class="sub-label">Subject & Coordinator</div>
-        <div class="form-grid cols-3">
-          <div class="form-group">
-            <label class="form-label">Subject 1</label>
-            <select>${makeSubjectOptions()}</select>
-          </div>
-          <div class="form-group">
-            <label class="form-label">Subject 2</label>
-            <select>${makeSubjectOptions()}</select>
-          </div>
-          <div class="form-group">
-            <label class="form-label">Subject 3</label>
-            <select>${makeSubjectOptions()}</select>
-          </div>
+      <div class="ss">
+        <div class="ss-lbl">Subject & Coordinator</div>
+        <div class="fg c3">
+          <div class="fgrp"><label class="lbl">Subject 1</label><select>${mso()}</select></div>
+          <div class="fgrp"><label class="lbl">Subject 2</label><select>${mso()}</select></div>
+          <div class="fgrp"><label class="lbl">Subject 3</label><select>${mso()}</select></div>
         </div>
-        <div class="form-grid" style="margin-top:16px;">
-          <div class="form-group">
-            <label class="form-label">Coordinator Name</label>
-            <input type="text" placeholder="Course coordinator name">
-          </div>
-          <div class="form-group">
-            <label class="form-label">Department</label>
-            <input type="text" placeholder="Department">
-          </div>
-          <div class="form-group">
-            <label class="form-label">Coordinator Qualification</label>
+        <div class="fg" style="margin-top:12px">
+          <div class="fgrp"><label class="lbl">Coordinator Name</label><input type="text" placeholder="Coordinator name"></div>
+          <div class="fgrp"><label class="lbl">Department</label><input type="text" placeholder="Department"></div>
+          <div class="fgrp"><label class="lbl">Qualification</label>
             <select>
               <option value="">— Select —</option>
-              <option>PhD</option>
-              <option>Professor</option>
-              <option>Associate Professor</option>
-              <option>Assistant Professor</option>
-              <option>MTech</option>
-              <option>MSc</option>
+              <option>PhD</option><option>Professor</option>
+              <option>Associate Professor</option><option>Assistant Professor</option>
+              <option>MTech</option><option>MSc</option>
             </select>
           </div>
-          <div class="form-group">
-            <label class="form-label">Eligibility Criteria</label>
-            <input type="text" placeholder="e.g. UG/PG Faculty, Research Scholars">
-          </div>
+          <div class="fgrp"><label class="lbl">Eligibility Criteria</label><input type="text" placeholder="e.g. UG/PG Faculty, Research Scholars"></div>
         </div>
       </div>
 
-      <div class="sub-section">
-        <div class="sub-label">Participants</div>
-        <div class="participant-grid">
-          <div class="form-group">
-            <label class="form-label">Total Participants</label>
-            <select>${numOptions(100, '— Total —')}</select>
-          </div>
-          <div class="form-group">
-            <label class="form-label">Outside University</label>
-            <select>${numOptions(100, '— Count —')}</select>
-          </div>
-          <div class="form-group">
-            <label class="form-label">Outside State</label>
-            <select>${numOptions(100, '— Count —')}</select>
-          </div>
-          <div class="form-group">
-            <label class="form-label">Outside India</label>
-            <select>${numOptions(100, '— Count —')}</select>
-          </div>
+      <div class="ss">
+        <div class="ss-lbl">Participants</div>
+        <div class="pgrid">
+          <div class="fgrp"><label class="lbl">Total Participants</label><select>${no(100,'— Total —')}</select></div>
+          <div class="fgrp"><label class="lbl">Outside University</label><select>${no(100,'— Count —')}</select></div>
+          <div class="fgrp"><label class="lbl">Outside State</label><select>${no(100,'— Count —')}</select></div>
+          <div class="fgrp"><label class="lbl">Outside India</label><select>${no(100,'— Count —')}</select></div>
         </div>
-        <div class="form-grid" style="margin-top:14px;">
-          <div class="form-group">
-            <label class="form-label">Faculty Members Participated</label>
-            <input type="number" placeholder="Number" min="0">
-          </div>
-          <div class="form-group">
-            <label class="form-label">Mode</label>
-            <div class="radio-group">
-              <label class="radio-option">
-                <input type="radio" name="mode_${id}" value="Online">
-                <span class="radio-dot"></span> Online
-              </label>
-              <label class="radio-option">
-                <input type="radio" name="mode_${id}" value="Offline">
-                <span class="radio-dot"></span> Offline
-              </label>
-              <label class="radio-option">
-                <input type="radio" name="mode_${id}" value="Hybrid">
-                <span class="radio-dot"></span> Hybrid
-              </label>
+        <div class="fg" style="margin-top:12px">
+          <div class="fgrp"><label class="lbl">Faculty Members Participated</label><input type="number" placeholder="Number" min="0"></div>
+          <div class="fgrp"><label class="lbl">Mode</label>
+            <div class="rg">
+              <label class="ro"><input type="radio" name="m_${id}" value="Online"><span class="rd"></span> Online</label>
+              <label class="ro"><input type="radio" name="m_${id}" value="Offline"><span class="rd"></span> Offline</label>
+              <label class="ro"><input type="radio" name="m_${id}" value="Hybrid"><span class="rd"></span> Hybrid</label>
             </div>
           </div>
         </div>
       </div>
 
-      <div class="sub-section">
-        <div class="sub-label">Financial & Publications</div>
-        <div class="form-grid cols-3">
-          <div class="form-group">
-            <label class="form-label">Funding Source</label>
+      <div class="ss">
+        <div class="ss-lbl">Financial & Publications</div>
+        <div class="fg c3">
+          <div class="fgrp"><label class="lbl">Funding Source</label>
             <select>
               <option value="">— Source —</option>
-              <option>Government</option>
-              <option>Private</option>
-              <option>Trust</option>
-              <option>UGC Grant</option>
-              <option>Self-funded</option>
+              <option>Government</option><option>Private</option>
+              <option>Trust</option><option>UGC Grant</option><option>Self-funded</option>
             </select>
           </div>
-          <div class="form-group">
-            <label class="form-label">Expenditure (Rs.)</label>
-            <input type="text" placeholder="Total expenditure">
-          </div>
-          <div class="form-group">
-            <label class="form-label">Publications (if any)</label>
-            <input type="text" placeholder="No. of publications or titles">
-          </div>
+          <div class="fgrp"><label class="lbl">Expenditure (Rs.)</label><input type="text" placeholder="Total expenditure"></div>
+          <div class="fgrp"><label class="lbl">Publications (if any)</label><input type="text" placeholder="No. of publications or titles"></div>
         </div>
-        <div class="form-grid cols-1" style="margin-top:16px;">
-          <div class="form-group">
-            <label class="form-label">Feedback Form</label>
-            <div class="file-upload-area">
+        <div class="fg c1" style="margin-top:12px">
+          <div class="fgrp"><label class="lbl">Feedback Form Upload</label>
+            <div class="fu">
               <input type="file" accept=".pdf,.doc,.docx,.xlsx">
-              <div class="file-upload-icon">📎</div>
-              <div class="file-upload-text">
-                <strong>Click to upload</strong> or drag & drop feedback form<br>
-                <span style="font-size:11px;">PDF, DOC, DOCX, XLSX accepted</span>
-              </div>
+              <div class="fu-ic">📎</div>
+              <div class="fu-tx"><strong>Click to upload</strong> feedback form<br><span style="font-size:11px">PDF, DOC, DOCX, XLSX accepted</span></div>
             </div>
           </div>
         </div>
       </div>
+
     </div>
   `;
 
-  container.appendChild(card);
-  card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  con.appendChild(el);
+  el.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
-/* ── Remove a course card ── */
-function removeCourse(id) {
+function rmC(id) {
   const el = document.getElementById(id);
   if (el) {
+    el.style.transition = 'all .2s';
     el.style.opacity    = '0';
-    el.style.transform  = 'scale(0.97)';
-    el.style.transition = 'all 0.2s';
+    el.style.transform  = 'scale(.97)';
     setTimeout(() => el.remove(), 200);
   }
 }
 
-/* ── Toast notification ── */
-function showToast(msg, icon = '✓', duration = 3000) {
-  const t = document.getElementById('toast');
-  document.getElementById('toastMsg').textContent  = msg;
-  document.getElementById('toastIcon').textContent = icon;
-  t.classList.add('show');
-  setTimeout(() => t.classList.remove('show'), duration);
-}
 
-function saveDraft()   { showToast('Draft saved successfully', '💾'); }
-function previewForm() { showToast('Preview mode — coming soon', '👁'); }
-
-function handleSubmit(e) {
-  e.preventDefault();
-  showToast('Form submitted to UGC MMTTC Portal!', '✓', 4000);
-}
-
-/* ── Scroll to section (progress bar click) ── */
-function scrollToSection(id) {
-  const el = document.getElementById(id);
-  if (!el) return;
-  const headerH = document.querySelector('.site-header').offsetHeight;
-  const top = el.getBoundingClientRect().top + window.scrollY - headerH - 16;
-  window.scrollTo({ top, behavior: 'smooth' });
-}
-
-/* ── Scroll spy — syncs sidebar + progress bar ── */
-const SECTIONS  = ['sec-general', 'sec-director', 'sec-infra', 'sec-courses', 'sec-impact'];
-const navLinks  = document.querySelectorAll('.sidebar-nav a');
-const progSteps = document.querySelectorAll('.prog-step');
-
-window.addEventListener('scroll', () => {
-  const headerH = document.querySelector('.site-header').offsetHeight;
-  let cur = '';
-
-  SECTIONS.forEach(id => {
-    const el = document.getElementById(id);
-    if (el && window.scrollY >= el.offsetTop - headerH - 32) cur = id;
-  });
-
-  // Sidebar
-  navLinks.forEach(a => {
-    a.classList.toggle('active', a.getAttribute('href') === '#' + cur);
-  });
-
-  // Progress bar
-  const curIdx = SECTIONS.indexOf(cur);
-  progSteps.forEach((s, i) => {
-    s.classList.remove('active', 'done');
-    if (i === curIdx)       s.classList.add('active');
-    else if (i < curIdx)    s.classList.add('done');
-  });
-});
-
-/* ── Init: populate year dropdowns & add first course ── */
+/* ════════════════════════════
+   INIT
+════════════════════════════ */
 document.addEventListener('DOMContentLoaded', () => {
+
   // Year of Establishment dropdown
-  const yearSel = document.getElementById('yearEstablished');
-  if (yearSel) {
-    for (let y = 1980; y <= 2025; y++) {
-      const opt = document.createElement('option');
-      opt.value = opt.textContent = y;
-      yearSel.appendChild(opt);
-    }
+  const ys = document.getElementById('yearEst');
+  for (let y = 1980; y <= 2025; y++) {
+    const o = document.createElement('option');
+    o.value = o.textContent = y;
+    ys.appendChild(o);
   }
 
-  // Infrastructure dropdowns populated by ID
-  const ddConfig = [
-    { id: 'numClassrooms',   max: 30 },
-    { id: 'numLabs',         max: 20 },
-    { id: 'numProjectors',   max: 20 },
-    { id: 'numStaff',        max: 50 },
-    { id: 'numRooms',        max: 100 },
-    { id: 'numStayCapacity', max: 200 },
-  ];
-  ddConfig.forEach(({ id, max }) => {
-    const sel = document.getElementById(id);
-    if (!sel) return;
+  // Infrastructure dropdowns
+  [
+    { id: 'nCls',  max: 30  },
+    { id: 'nLab',  max: 20  },
+    { id: 'nProj', max: 20  },
+    { id: 'nStf',  max: 50  },
+    { id: 'nRms',  max: 100 },
+    { id: 'nCap',  max: 200 },
+  ].forEach(({ id, max }) => {
+    const s = document.getElementById(id);
+    if (!s) return;
     for (let i = 0; i <= max; i++) {
-      const opt = document.createElement('option');
-      opt.value = opt.textContent = i;
-      sel.appendChild(opt);
+      const o = document.createElement('option');
+      o.value = o.textContent = i;
+      s.appendChild(o);
     }
   });
 
+  // Add first course card by default
   addCourse();
 });
